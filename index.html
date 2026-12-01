@@ -2797,7 +2797,7 @@
       
       <div class="landing-solution">
         <div class="landing-solution-title">/02 THE FIX</div>
-        <p>We find true stories that prove your point. Then we let you adjust the voice, mood, and pacing. The events are locked. The style is yours.</p>
+        <p>We surface candidate story leads related to your brand truth. Check each source before using a story. Then explore how its structure and voice might work.</p>
       </div>
       
       <div class="landing-how">
@@ -2811,7 +2811,7 @@
         <div class="landing-step">
           <div class="step-number">2</div>
           <div class="step-content">
-            <strong>We surface proof</strong>
+            <strong>We surface story leads to verify</strong>
             <span>Real accounts that back your claim</span>
           </div>
         </div>
@@ -3806,7 +3806,7 @@ async function runDiagnostic(intake) {
         "source_platform": "Reddit r/GetMotivated",
         "source_url": "https://reddit.com/r/GetMotivated/comments/example1",
         "date": "2024-03-15",
-        "verifiable": true
+        "verifiable": false
       },
       "raw_content": {
         "key_quote": "Coach Fairweather saw something in me that I couldn't see in myself.",
@@ -4103,6 +4103,7 @@ function renderSelectionCard(s, idx) {
   const assess = normalizeAssessment(s.assessments);
   const storyId = s.story_id || `story_${idx}`;
   const tier = assess.playability_tier || 'UNPLAYABLE';
+  const sourceUrl = /^https?:\/\//i.test(meta.source_url || '') ? meta.source_url : '';
   
   // Interpolate pattern statement with actual truth value
   let pattern = s.pattern_statement || s.pattern || 'No pattern extracted.';
@@ -4121,6 +4122,7 @@ function renderSelectionCard(s, idx) {
       </div>
       <div class="selection-card-quote">"${esc(raw.key_quote || '')}"</div>
       <div class="selection-card-pattern">${esc(pattern)}</div>
+      ${sourceUrl ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="display:inline-block;margin-top:10px;font-size:11px;">Open source to verify ↗</a>` : '<div style="margin-top:10px;font-size:11px;color:#dc2626;">No usable source link</div>'}
     </div>
   `;
 }
@@ -4274,6 +4276,7 @@ function renderDiagnosisView(s, storyId) {
   const raw = s.raw_content || {};
   const kernel = kernelByStoryId[storyId];
   const assess = normalizeAssessment(s.assessments);
+  const sourceUrl = /^https?:\/\//i.test(meta.source_url || '') ? meta.source_url : '';
   
   const tag = (t) => `<span class="tag ${(t||'').toLowerCase()}">${t === 'FOUND' ? 'FOUND' : t === 'INFERRED' ? 'INFERRED' : '?'}</span>`;
   const scoreClass = (n) => n >= 7 ? 'high' : n >= 4 ? 'mid' : 'low';
@@ -4286,13 +4289,13 @@ function renderDiagnosisView(s, storyId) {
         <div class="diagnosis-quote">"${esc(raw.key_quote || '')}"</div>
         <div class="diagnosis-source">
           ${esc(meta.source_platform || 'Unknown')} / ${esc(meta.date || '')}
-          ${meta.verifiable ? '<span class="verify-badge yes">VERIFIED</span>' : '<span class="verify-badge no">UNVERIFIED</span>'}
+          <span class="verify-badge no">NOT INDEPENDENTLY VERIFIED</span> ${sourceUrl ? `<a href="${esc(sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source ↗</a>` : ''}
         </div>
       </div>
       
       <!-- Full Story -->
       <div class="diagnosis-section">
-        <div class="diagnosis-section-title">SOURCE TEXT</div>
+        <div class="diagnosis-section-title">SOURCE EXCERPT — CHECK THE LINK ABOVE</div>
         <div class="story-text">
           ${esc(raw.full_text || '').split('\n\n').map(p => `<p>${p}</p>`).join('')}
         </div>
@@ -4826,7 +4829,7 @@ function renderStory(s, idx) {
             <div>${esc(meta.source_platform || 'Unknown')}</div>
             <div>${esc(meta.date || '')}</div>
           </div>
-          <span class="verify-badge ${meta.verifiable ? 'yes' : 'no'}">${meta.verifiable ? 'Verifiable' : 'Unverified'}</span>
+          <span class="verify-badge no">Not independently verified</span>
         </div>
         
         <div class="story-quote">"${esc(raw.key_quote || '')}"</div>
