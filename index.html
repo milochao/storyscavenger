@@ -2767,6 +2767,9 @@
     .human-logo-fixed.visible {
       display: block;
     }
+    .diagnostic-error { margin-top: 14px; padding: 12px 14px; border-left: 3px solid var(--red); background: var(--cream-dark); color: var(--black); font-size: 13px; line-height: 1.5; }
+    .diagnostic-error[hidden] { display: none; }
+    .diagnostic-error strong { display: block; margin-bottom: 4px; }
   </style>
 </head>
 <body>
@@ -2824,7 +2827,7 @@
       <button class="landing-cta" onclick="showIntake()">BEGIN</button>
       
       <div class="landing-footer">
-        <span>No hallucinations. No invented quotes. No legal liability.</span>
+        <span>We label what was found and what was inferred. Verify every source before use.</span>
       </div>
     </div>
     
@@ -2898,6 +2901,7 @@
         </div>
         
       </form>
+      <div id="diagnosticError" class="diagnostic-error" role="alert" aria-live="assertive" hidden></div>
     </div>
     
     <!-- LOADING -->
@@ -3691,7 +3695,6 @@ async function handleFormSubmit() {
     desired_emotional_destination: emotionInput.value.trim()
   };
   
-  console.log('Intake data:', intake);
   
   // Set global truth for constraint checking
   globalTruth = intake.truth_to_prove;
@@ -3711,7 +3714,16 @@ async function handleFormSubmit() {
     console.error(err);
     document.getElementById('loadingSection').classList.add('hidden');
     document.getElementById('intakeSection').classList.remove('hidden');
-    alert('Diagnostic failed: ' + err.message);
+    const errorBox = document.getElementById('diagnosticError');
+    errorBox.replaceChildren();
+    const heading = document.createElement('strong');
+    heading.textContent = 'Search unavailable';
+    const detail = document.createElement('span');
+    const message = err && err.message ? err.message : 'Unexpected service error.';
+    detail.textContent = message.slice(0, 320) + (message.length > 320 ? '…' : '');
+    errorBox.append(heading, detail);
+    errorBox.hidden = false;
+    errorBox.focus();
   }
 }
 
