@@ -4356,7 +4356,7 @@ function renderDiagnosisView(s, storyId) {
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <div>
             <div class="diagnosis-section-title" style="margin-bottom:4px;">FLEXIBILITY</div>
-            <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">How much play is possible</div>
+            <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px;">Structural heuristic · not validated</div>
           </div>
           <div style="display:flex;align-items:center;gap:12px;">
             <span style="font-size:24px;font-weight:600;color:#0f172a;">${playability.score}/10</span>
@@ -4378,6 +4378,17 @@ function renderDiagnosisView(s, storyId) {
 }
 
 function renderAssessmentBar(label, score, reason) {
+  const notAssessed = /not assessed/i.test(reason || '');
+  if (notAssessed) {
+    return `
+      <div class="assessment-item">
+        <div class="assess-header">
+          <span class="assess-label">${label}</span>
+          <span class="assess-score">Not assessed</span>
+        </div>
+      </div>
+    `;
+  }
   const sc = score || 0;
   const cls = sc >= 7 ? 'high' : sc >= 4 ? 'mid' : 'low';
   return `
